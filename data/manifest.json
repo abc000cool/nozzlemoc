@@ -1,0 +1,35 @@
+{
+  "generated_utc": "2026-07-12T12:15:39.489686+00:00",
+  "versions": {
+    "nozzlemoc": "0.1.0",
+    "python": "3.14.6",
+    "numpy": "2.5.1",
+    "scipy": "1.18.0",
+    "pandas": "3.0.3",
+    "matplotlib": "3.11.0",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "files": {
+    "atlas_axisym.csv": {
+      "sha256": "b48ab6bd6672e000a783508bd67e18e5e59a03db5d519b7a2423927c69453c37",
+      "bytes": 5365
+    },
+    "atlas_axisym.h5": {
+      "sha256": "422deb4c72b34b09f2d4198c310dc34a5070139e818b39cd87a24db4c2c7bb2f",
+      "bytes": 10864
+    }
+  },
+  "run_config": {
+    "Me_list": [
+      2.0,
+      2.5,
+      3.0,
+      3.5
+    ],
+    "gammas": [
+      1.4
+    ],
+    "n_mln": 40,
+    "n_axis_ideal": 240
+  }
+}

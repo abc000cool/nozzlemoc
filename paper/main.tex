@@ -1,0 +1,90 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,siunitx,hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\graphicspath{{../figures/}}
+
+\title{Rao Revisited: A Reproducible Pareto Atlas of Supersonic Nozzle
+Contours via the Method of Characteristics with Compressible
+Boundary-Layer Correction}
+\author{Your Name\thanks{email; ORCID}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% 150-250 words. Structure: context (MOC textbook subject) -> gap (no open,
+% tested, DOI-archived implementation with BL correction + atlas + UQ) ->
+% what we did -> headline numbers (Anderson 0.011%; theta_max ~ 0.55 nu/2;
+% ideal contour within 0.03% of quasi-1D; SU2 wall-p < X%; Sobol ranking)
+% -> data/code availability with DOI.
+\end{abstract}
+
+\section{Introduction}
+% Five paragraphs (per plan): (1) MOC lineage Prandtl 1908 -> Sauer ->
+% Foelsch -> Rao -> Sivells; (2) modern relevance (ML/PINN nozzle design
+% needs ground truth); (3) survey of recent closed-source work
+% \citep{silva2024,zocca2023,fernandes2023}; (4) reproducibility gap
+% \citep{wilkinson2016}; (5) contributions + the gap sentence:
+%
+% "Despite MOC being a textbook subject, no open, tested, MIT-licensed
+% reference implementation exists that validates against the Anderson
+% tabulated benchmarks, integrates a rigorous compressible boundary-layer
+% displacement correction, and publishes a Pareto atlas with formally
+% quantified uncertainty."
+
+\section{Governing equations and MOC formulation}
+% Characteristic + compatibility relations (velocity-component form),
+% nondimensionalization, half-turning theorem (planar) and why it is only
+% an ansatz in axisymmetric flow. Cite \citep{anderson2021,zucrow1977}.
+
+\section{Numerical implementation}
+\subsection{Unit processes and marching schemes}
+% averaged-coefficient predictor-corrector; Hartree direct march; Goursat
+% kernel + cancellation for the sharp-corner MLN; inverse marching +
+% mass-flow wall for the ideal contour \citep{sivells1978,foelsch1949}.
+% Include the v/r stability discussion (docs/DERIVATIONS.md section 3).
+\subsection{Transonic startline}
+% Sauer \citep{sauer1947}; validity limit; Hall as extension \citep{hall1962}.
+\subsection{Boundary-layer displacement correction}
+% Van Driest II / Hopkins-Inouye \citep{hopkins1971,white2006},
+% Crocco-Busemann shape factor, momentum integral, both coupling modes.
+
+\section{Verification and validation}
+% Table: Anderson benchmarks (0.011%); exact source-flow convergence
+% (2nd order, fig.~\ref{fig:conv}); ideal-contour internal consistency
+% (r_e 0.03%, streamline 3e-4 rad, C_F to 4 decimals); mass conservation;
+% SU2 cross-check + Richardson/GCI \citep{roache1997}. External anchors:
+% CONTUR sample, UT Austin TIC \citep{baars2019}, Cresci, cross-codes.
+
+\section{Results}
+\subsection{The failure of the half-turning theorem in axisymmetric flow}
+% theta_max/(nu/2) ~ 0.55 across Me (fig.~\ref{fig:mln}); the stability
+% boundary of naive wave-cancellation designs above Me ~ 2.6.
+\subsection{Contour-family Pareto atlas}
+% fig.~\ref{fig:atlas}; TIC dominance; eta_div systematics; dataset DOI.
+\subsection{Boundary-layer correction}
+% delta* levels, thrust decrement, self-consistent convergence.
+\subsection{Global sensitivity (Sobol)}
+% indices tables + interpretation (p0 and r_t dominate delta*; Me dominates
+% length and C_F; gamma secondary).
+
+\section{Discussion and limitations}
+% documented approximations: Sauer Rc limit, cancellation closure order,
+% axis first-order treatment, turbulent-only BL, TOP chart digitization.
+
+\section{Conclusion}
+
+\section*{Data and code availability}
+% GitHub URL, Zenodo concept DOI, manifest hashes, exact versions.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\appendix
+\section{Unit-process pseudocode}
+\section{Tabulated contours}
+% digit-exact wall coordinates for Me in {2, 2.5, 3, 3.5, 4}, both families.
+
+\end{document}

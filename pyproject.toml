@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nozzlemoc"
+version = "0.1.0"
+description = "Reproducible planar and axisymmetric Method-of-Characteristics supersonic nozzle design with boundary-layer displacement correction, Pareto atlas, and Sobol uncertainty quantification"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "nozzlemoc contributors" }]
+keywords = ["method of characteristics", "supersonic nozzle", "compressible flow", "MOC", "boundary layer", "uncertainty quantification"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "matplotlib>=3.7",
+    "pandas>=2.0",
+]
+
+[project.optional-dependencies]
+hdf5 = ["h5py>=3.9"]
+cfd = ["gmsh>=4.11"]
+dev = ["pytest>=7.4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
