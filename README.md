@@ -98,6 +98,13 @@ radians internally.
   decisions (including the rejected alternatives and why).
 * `paper/` — LaTeX skeleton + complete BibTeX reference list.
 
+## Citation
+
+Archived releases: concept DOI
+[10.5281/zenodo.21438122](https://doi.org/10.5281/zenodo.21438122)
+(always resolves to the latest version; v1.0.0 is
+[10.5281/zenodo.21438123](https://doi.org/10.5281/zenodo.21438123)).
+
 ## License
 
 MIT (see `LICENSE`).
