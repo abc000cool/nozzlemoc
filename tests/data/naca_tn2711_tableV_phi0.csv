@@ -1,0 +1,48 @@
+# NACA TN-2711 (Beckwith, Ridyard & Cromer, 1952), Table V, phi = 0 deg
+# meridian: dimensionless wall coordinates of the Mach 10 nozzle
+# (inviscid, gamma = 1.400, design test-section Mach 10.068).
+# US government work, public domain. Source scan: NTRS 19930083295,
+# report p. 26 (PDF p. 27). Transcribed 2026-07-17 from a 400-dpi render;
+# self-checks: R(45deg)*cos45 = printed y(45deg) column; wall minimum
+# R = 0.1968 at x = 0.5043 matches report text.
+# Columns: x_rcr = x/r_cr, R_rcr = R/r_cr (r_cr = radial-flow sonic radius).
+x_rcr,R_rcr
+-1.9182,1.7926
+-1.4914,0.9934
+-0.9614,0.5962
+-0.5026,0.3373
+0.0059,0.2098
+0.5043,0.1968
+1.0000,0.2276
+1.5500,0.3134
+2.0500,0.4096
+2.4000,0.4792
+2.9882,0.5968
+3.7202,0.7430
+4.9448,0.9876
+5.5962,1.1177
+7.5000,1.4789
+8.5000,1.6539
+9.5000,1.8191
+11.0000,2.0496
+14.5000,2.5179
+17.5000,2.8552
+21.5000,3.2318
+26.0000,3.5750
+30.0000,3.8225
+34.0000,4.0237
+38.0000,4.1866
+42.0000,4.3163
+45.0000,4.3955
+48.0000,4.4607
+53.0000,4.5417
+57.0000,4.5850
+61.0000,4.6124
+65.0000,4.6265
+67.0000,4.6292
+70.5000,4.6300
+73.5000,4.6300
+77.0000,4.6300
+80.0000,4.6300
+83.0000,4.6300
+89.1219,4.6300

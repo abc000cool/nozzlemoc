@@ -9,6 +9,10 @@ dist/
 # external binaries
 tools/
 
+# external validation codes/reports (cloned third-party repos, gov reports,
+# and their outputs; see scripts/10_external_validation.py)
+external/
+
 # generated outputs (figures ARE tracked for cross-machine continuity)
 cfd_cases/*/flow.vtu
 cfd_cases/*/restart.dat

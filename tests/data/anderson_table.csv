@@ -1,0 +1,17 @@
+# Anderson, "Modern Compressible Flow" (3rd/4th ed.), Ch. 11 hand-worked
+# planar MLN example (Me = 2.4, 7-characteristic corner fan).
+#
+# Transcribe the book's point-by-point table below, one row per mesh point,
+# exactly as printed (degrees to the book's decimal places). Lines starting
+# with '#' are ignored. Until data rows are added, the comparison test in
+# tests/test_anderson_table.py skips itself.
+#
+# Columns:
+#   point        - Anderson's point number (integer, as printed)
+#   K_minus_deg  - right-running invariant K- = theta + nu   [deg]
+#   K_plus_deg   - left-running invariant  K+ = theta - nu   [deg]
+#   theta_deg    - flow angle                                 [deg]
+#   nu_deg       - Prandtl-Meyer function                     [deg]
+#   M            - Mach number
+#   mu_deg       - Mach angle                                 [deg]
+point,K_minus_deg,K_plus_deg,theta_deg,nu_deg,M,mu_deg

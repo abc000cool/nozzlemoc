@@ -26,10 +26,14 @@ def export(name, wall_x, wall_r, M_in, x_in, moc_wall_df):
     d.mkdir(parents=True, exist_ok=True)
     # finer meshes resolve the corner/throat expansion more sharply and need
     # conservative time-stepping (fixed low CFL, more iterations)
+    # fine meshes: CFL adaptation ON -- at fixed CFL=1.0 the top80 fine
+    # mesh limit-cycles at rms[Rho] ~ -2.4 (curvature discontinuity at the
+    # bell's arc/Bezier junction); with adaptation all fine cases reach
+    # the -11 target (mln/tic also converge without it).
     for tag, nx, nr, cfl, adapt, iters in (
             ("c", 100, 30, 4.0, True, 4000),
             ("m", 200, 60, 1.5, False, 12000),
-            ("f", 400, 120, 1.0, False, 25000)):
+            ("f", 400, 120, 1.0, True, 60000)):
         build_nozzle_mesh(wall_x, wall_r, d / f"mesh_{tag}.su2",
                           x_in=x_in, nx=nx, nr=nr)
         write_su2_config(d / f"case_{tag}.cfg", f"mesh_{tag}.su2", gas,
@@ -67,14 +71,25 @@ export("tic70_me30", xt, rt_,
        M_in=1.15, x_in=float(xt[0]),
        moc_wall_df=pd.DataFrame({"x": xt, "p_over_p0": pp0}))
 
-# 3) Rao TOP bell (relaxed throat arc, see contours.rao_top_contour note)
+# 3) Rao TOP bell. Rc_throat=2.0, NOT the atlas's relaxed 1.0: at Rc=1
+# (the Sauer validity edge) the transonic startline is strongly curved,
+# so the UNIFORM-state SU2 inlet and the MOC march start from
+# inconsistent states -- the first run of this case showed a systematic
+# ~32% wall-p offset from exactly that. At Rc=2 Sauer is comfortably
+# valid and the startline nearly uniform, so both solvers see the same
+# problem (verification needs consistency, not the nominal 0.382 arc).
 eps = float(gas.area_ratio(3.0))
-bell = rao_top_contour(eps, 0.8, Rc_throat=1.0)
+bell = rao_top_contour(eps, 0.8, Rc_throat=2.0)
 dm = march_direct(gas, bell.wall_fn(), x_end=float(bell.x[-1]) * 0.995,
-                  Rc=1.0, n_line=35, M_ivl=1.08)
+                  Rc=2.0, n_line=35, M_ivl=1.08)
 xw, pw = dm.wall_pressure()
+# Inlet at the GEOMETRIC THROAT PLANE with M=1.05, exactly like the MLN
+# case -- not at the startline axis station: a vertical uniform-M plane
+# there cuts through the curved transonic region (wall already M~1.4),
+# over-feeds mass flow by a few percent, and shifts the whole downstream
+# wall-pressure level (~14% with Rc=2, ~32% with Rc=1 -- both observed).
 export("top80_me30", bell.x, bell.r,
-       M_in=dm.ivl[0].M(gas), x_in=float(dm.ivl[0].x),
+       M_in=1.05, x_in=1e-4,
        moc_wall_df=pd.DataFrame({"x": xw, "p_over_p0": pw}))
 
 print(f"""

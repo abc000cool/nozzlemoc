@@ -1,22 +1,34 @@
 {
-  "generated_utc": "2026-07-12T12:15:39.489686+00:00",
+  "generated_utc": "2026-07-18T22:28:28.315710+00:00",
   "versions": {
     "nozzlemoc": "0.1.0",
-    "python": "3.14.6",
+    "python": "3.12.13",
     "numpy": "2.5.1",
     "scipy": "1.18.0",
     "pandas": "3.0.3",
     "matplotlib": "3.11.0",
-    "platform": "Windows-11-10.0.26200-SP0"
+    "platform": "macOS-26.5-arm64-arm-64bit"
   },
   "files": {
     "atlas_axisym.csv": {
-      "sha256": "b48ab6bd6672e000a783508bd67e18e5e59a03db5d519b7a2423927c69453c37",
-      "bytes": 5365
+      "sha256": "ebe962e8bd6684f23f63e3d747b1344aaf0e12f75d31b535b6c39ed8d3f12975",
+      "bytes": 17364
     },
     "atlas_axisym.h5": {
-      "sha256": "422deb4c72b34b09f2d4198c310dc34a5070139e818b39cd87a24db4c2c7bb2f",
-      "bytes": 10864
+      "sha256": "a153ece0d13fbf9936f54a56554c3ec270eeae09c5a11cc53abd7c21a376328c",
+      "bytes": 20036
+    },
+    "external_validation.csv": {
+      "sha256": "9b8be0c6befc4cb459abfe61bad0e136379c3fe8c508f4ebe9f798a88a013f98",
+      "bytes": 1012
+    },
+    "hardening_convergence.csv": {
+      "sha256": "415615d8c77e234f2a9527973d6e97871462b66520b188f3069a0129a33808dc",
+      "bytes": 2813
+    },
+    "stability_boundary.csv": {
+      "sha256": "10c056042fddcb354fb7279215fa091b7e87a088cd7fa54296ae2f124ca557c8",
+      "bytes": 617
     }
   },
   "run_config": {
@@ -24,12 +36,16 @@
       2.0,
       2.5,
       3.0,
-      3.5
+      3.5,
+      4.0,
+      4.5,
+      5.0
     ],
     "gammas": [
+      1.2,
       1.4
     ],
-    "n_mln": 40,
-    "n_axis_ideal": 240
+    "n_mln": 80,
+    "n_axis_ideal": 400
   }
 }
