@@ -240,6 +240,28 @@ without the gitignored SU2 outputs).
 4. Re-check (brief Week-12 risk item): has NIMOC/Zocca or Somaroutu
    released code? Adjust the novelty framing if so.
 
+**Status (2026-07-19): DONE except the Zenodo steps (need the owner's
+account) and the author's revision of the draft:**
+
+1. Clean-clone freeze PASSED: fresh clone from GitHub, fresh venv,
+   fast suite green, scripts 01-13 all reproduce; every dataset is
+   value-identical, with byte differences only in `wall_time_s`
+   columns and the manifest's `generated_utc`/version stamps. The
+   reproducibility contract therefore covers all physical content;
+   timing columns are explicitly excluded.
+2. `paper/main.tex` fully drafted from the generated results (compiles
+   with tectonic). TODOs left in the source: author name/email/ORCID,
+   Zenodo DOI. Consider citing NAnand-TUD/open-moc in the intro survey.
+3. Tagged v1.0.0. Zenodo (owner account required): log in at
+   sandbox.zenodo.org -> GitHub -> flip nozzlemoc ON -> create a
+   GitHub release from the v1.0.0 tag -> verify the sandbox record;
+   then repeat at zenodo.org, cut release v1.0.1 (or re-release), copy
+   the CONCEPT DOI (not the version DOI) into paper/main.tex and
+   README, commit, and re-tag.
+4. Novelty re-check (2026-07-19): NIMOC remains paper-only (no code
+   release found); no new tested open MOC reference implementation.
+   Framing unchanged.
+
 ## 8. Week 16 — submit
 
 * arXiv `physics.flu-dyn` primary, `physics.comp-ph` cross-list.
