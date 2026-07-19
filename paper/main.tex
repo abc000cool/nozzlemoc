@@ -4,87 +4,417 @@
 \usepackage[numbers,sort&compress]{natbib}
 \graphicspath{{../figures/}}
 
+\newcommand{\rt}{r_\mathrm{t}}
+\newcommand{\Me}{M_\mathrm{e}}
+\newcommand{\CF}{C_F}
+
 \title{Rao Revisited: A Reproducible Pareto Atlas of Supersonic Nozzle
 Contours via the Method of Characteristics with Compressible
 Boundary-Layer Correction}
-\author{Your Name\thanks{email; ORCID}}
+\author{Your Name\thanks{TODO: email; ORCID}}  % TODO: author details
 \date{\today}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-% 150-250 words. Structure: context (MOC textbook subject) -> gap (no open,
-% tested, DOI-archived implementation with BL correction + atlas + UQ) ->
-% what we did -> headline numbers (Anderson 0.011%; theta_max ~ 0.55 nu/2;
-% ideal contour within 0.03% of quasi-1D; SU2 wall-p < X%; Sobol ranking)
-% -> data/code availability with DOI.
+The method of characteristics (MOC) for supersonic nozzle design is a
+textbook subject, yet no open, tested, permissively licensed reference
+implementation exists that validates against published benchmarks,
+integrates a compressible boundary-layer displacement correction, and
+publishes a contour-family atlas with formally quantified uncertainty.
+We present such an implementation for planar and axisymmetric flow,
+with internal validation to the digit level (planar minimum-length
+nozzle within $0.011\%$ of Anderson's tabulated benchmarks;
+second-order convergence against exact source flow) and four external
+anchors: analysis-mode agreement with Sivells' CONTUR to $0.13\%$ RMS
+in wall Mach number at Mach~4, recovery of the design Mach number of
+the 1952 NACA TN-2711 Mach-10 nozzle to $-0.09\%$, geometric
+reproduction of a NASA-tested truncated ideal contour, and
+cross-verification with SU2 Euler solutions to $1$--$2.5\%$ RMS in
+wall pressure with a grid-convergence assessment. Two physics results
+emerge. First, the planar half-turning theorem fails quantitatively in
+axisymmetric flow: converged sharp-corner designs turn the wall
+through only $\theta_{\max} \approx 0.55\,\nu(\Me)/2$, and the same
+ratio $0.550$ holds at the stability boundary of the naive
+wave-cancellation design for every $\gamma \in [1.15, 1.67]$ tested.
+Second, that stability boundary is itself resolution dependent,
+tightening at first order under mesh refinement, so naive cancellation
+designs have no mesh-converged stable envelope near their apparent
+limit. A global Sobol analysis over the coupled
+geometry--boundary-layer pipeline shows that, expressed in throat
+radii, the exit displacement thickness is controlled by design Mach
+number and truncation; the reservoir-state dominance familiar from
+fixed-design studies is a normalization artifact. All figures,
+datasets, and tables regenerate from a clean clone with SHA-256
+manifests; code and data are archived at the DOI below.
+% TODO: insert Zenodo concept DOI
 \end{abstract}
 
 \section{Introduction}
-% Five paragraphs (per plan): (1) MOC lineage Prandtl 1908 -> Sauer ->
-% Foelsch -> Rao -> Sivells; (2) modern relevance (ML/PINN nozzle design
-% needs ground truth); (3) survey of recent closed-source work
-% \citep{silva2024,zocca2023,fernandes2023}; (4) reproducibility gap
-% \citep{wilkinson2016}; (5) contributions + the gap sentence:
-%
-% "Despite MOC being a textbook subject, no open, tested, MIT-licensed
-% reference implementation exists that validates against the Anderson
-% tabulated benchmarks, integrates a rigorous compressible boundary-layer
-% displacement correction, and publishes a Pareto atlas with formally
-% quantified uncertainty."
+
+The method of characteristics is the oldest quantitative tool of
+supersonic aerodynamics, running from Prandtl and Busemann through
+Sauer's transonic starting solution \citep{sauer1947}, Foelsch's
+analytic transition contours \citep{foelsch1949}, Rao's
+thrust-optimized bells \citep{rao1958}, and Sivells' wind-tunnel
+nozzle programs \citep{sivells1978}. Every compressible-flow text
+develops it \citep{anderson2021,zucrow1977}, and every rocket-nozzle
+design chain contains its descendants \citep{huzel1992,nickerson1983}.
+
+The method is newly relevant beyond its historical role: data-driven
+surrogates and optimization studies of nozzle contours require
+trustworthy ground truth at negligible cost per sample, which is
+exactly what a validated MOC code provides.
+
+Recent literature continues to produce MOC nozzle implementations
+\citep{zocca2023,silva2024,fernandes2023}, but the codes are either
+closed, unavailable, or published without a test suite. Our
+cross-verification of two public repositories (Section~\ref{sec:vv})
+found a $+2\%$ exit-height defect in one, and in the other a slope
+approximation that converges to a $16\%$ exit-area error --- defects
+invisible without independent references to test against.
+
+This is the reproducibility gap identified broadly by
+\citet{wilkinson2016}: results computed with tools that cannot be
+re-run, inspected, or falsified. For a subject whose claims are
+digit-level, the remedy is a reference implementation whose every
+published number is regenerated by a tested, archived pipeline.
+
+Despite MOC being a textbook subject, no open, tested, MIT-licensed
+reference implementation exists that validates against the Anderson
+tabulated benchmarks, integrates a rigorous compressible
+boundary-layer displacement correction, and publishes a Pareto atlas
+with formally quantified uncertainty. This paper and its companion
+repository are that implementation. Contributions: (i) validated
+planar and axisymmetric MOC with design and analysis modes;
+(ii) a quantified statement of the axisymmetric failure of the
+half-turning theorem, including a previously unreported
+resolution-dependent stability boundary of naive cancellation designs
+and a universal turning ratio $0.550$ at that boundary;
+(iii) a boundary-layer displacement correction with one-shot and
+self-consistent couplings, checked against Sivells' method with the
+disagreement localized to the cooled-wall shape-factor closure;
+(iv) a contour-family Pareto atlas with Sobol sensitivity indices over
+the coupled pipeline; and (v) external verification against CONTUR,
+NACA TN-2711, a NASA-tested contour, two public codes, and SU2, with
+the verification pitfalls we encountered documented as results.
 
 \section{Governing equations and MOC formulation}
-% Characteristic + compatibility relations (velocity-component form),
-% nondimensionalization, half-turning theorem (planar) and why it is only
-% an ansatz in axisymmetric flow. Cite \citep{anderson2021,zucrow1977}.
+
+Steady irrotational isentropic flow of a perfect gas satisfies, along
+characteristic directions $dy/dx = \tan(\theta \mp \mu)$, compatibility
+relations that we integrate in the velocity-component $(u,v)$ form of
+\citet{zucrow1977},
+\begin{equation}
+(u^2 - a^2)\,du + \left[2uv - (u^2-a^2)\frac{dy}{dx}\right] dv
+ - \delta\, \frac{a^2 v}{y}\left(dx + \frac{dy}{dx}\,dy\right) = 0 ,
+\end{equation}
+with $\delta = 0$ (planar) or $1$ (axisymmetric). Lengths are
+nondimensionalized by the throat radius $\rt$, velocities by the
+critical speed $a^*$, density by the stagnation value, and pressure by
+$\rho_0 a^{*2}$; angles are in radians.
+
+In planar flow the Riemann invariants $K_\pm = \theta \pm \nu(M)$ are
+exact, which yields Anderson's algebraic construction of the
+sharp-corner minimum-length nozzle (MLN) and the half-turning theorem
+$\theta_{\max} = \nu(\Me)/2$ \citep{anderson2021}. In axisymmetric
+flow the source term destroys the invariants; the half-turning value
+is only an ansatz, and Section~\ref{sec:halfturn} quantifies how far
+converged designs sit from it.
 
 \section{Numerical implementation}
-\subsection{Unit processes and marching schemes}
-% averaged-coefficient predictor-corrector; Hartree direct march; Goursat
-% kernel + cancellation for the sharp-corner MLN; inverse marching +
-% mass-flow wall for the ideal contour \citep{sivells1978,foelsch1949}.
-% Include the v/r stability discussion (docs/DERIVATIONS.md section 3).
-\subsection{Transonic startline}
-% Sauer \citep{sauer1947}; validity limit; Hall as extension \citep{hall1962}.
-\subsection{Boundary-layer displacement correction}
-% Van Driest II / Hopkins-Inouye \citep{hopkins1971,white2006},
-% Crocco-Busemann shape factor, momentum integral, both coupling modes.
 
-\section{Verification and validation}
-% Table: Anderson benchmarks (0.011%); exact source-flow convergence
-% (2nd order, fig.~\ref{fig:conv}); ideal-contour internal consistency
-% (r_e 0.03%, streamline 3e-4 rad, C_F to 4 decimals); mass conservation;
-% SU2 cross-check + Richardson/GCI \citep{roache1997}. External anchors:
-% CONTUR sample, UT Austin TIC \citep{baars2019}, Cresci, cross-codes.
+\subsection{Unit processes and marching schemes}
+Interior, axis, and wall points use averaged-coefficient
+predictor--corrector unit processes. Three implementation decisions,
+each made after an observed failure, are recorded because reviewers of
+MOC work routinely ask for them (derivations and the rejected
+alternatives are in the repository's \texttt{DERIVATIONS.md}):
+(i) the axis source term uses the stable paired $v/r$ ratio rather
+than arithmetic-mean averaging, which amplified error by
+$5$--$15\times$ per step near the axis; L'H\^opital closures are used
+only where feedback-free. (ii) Direct (analysis) marching uses a
+Hartree-type grid rather than characteristic front-marching, which
+coarsens the near-axis cell. (iii) The sharp-corner axisymmetric MLN
+requires a Goursat-kernel discretization of the leading
+characteristic, with tail-cell collapse trimming; $\theta_{\max}$ is
+iterated (secant) so the mass-flux-weighted mean exit Mach matches the
+target. Ideal (uniform-exit) contours follow the Sivells philosophy
+\citep{sivells1978}: a prescribed centerline Mach distribution (here a
+quintic smoothstep; Sivells' matched polynomials are a documented
+extension point), inverse marching off the axis, and wall construction
+by the mass-flow method, yielding the truncated-ideal-contour (TIC)
+family. Rao thrust-optimized-parabola (TOP) bells use the standard
+geometric construction \citep{huzel1992,rao1958} and are then analyzed
+by direct MOC, so reported performance is computed, not chart-read.
+
+\subsection{Transonic start line}
+The initial-value line is Sauer's transonic solution
+\citep{sauer1947}, valid for throat-arc radii $R_c \gtrsim 1\,\rt$;
+behavior at that validity edge matters for verification setups
+(Section~\ref{sec:su2}), and Hall's solution \citep{hall1962} is the
+marked upgrade path.
+
+\subsection{Boundary-layer displacement correction}
+A compressible turbulent momentum-integral method: Van Driest~II skin
+friction in the Hopkins--Inouye form \citep{hopkins1971},
+K\'arm\'an--Schoenherr incompressible baseline, Crocco--Busemann
+temperature profile with a $1/7$-power velocity profile for the shape
+factor, Sutherland viscosity, adiabatic or isothermal walls. Two
+couplings are provided: the classical one-shot design correction
+(displace the inviscid wall outward by $\delta^*$) and a
+self-consistent analysis iteration on the corrected wall, which
+converges geometrically (each iterate $\approx 2.5\times$ smaller).
+
+\section{Verification and validation}\label{sec:vv}
+
+\subsection{Internal validation}
+The planar MLN reproduces Anderson's benchmarks: $\theta_{\max} =
+18.373^\circ$ at $\Me = 2.4$ (book value $18.375^\circ$), exit-height
+to area-ratio agreement within $0.011\%$, and the $A/A^* = 3$ case
+recovers $\Me = 2.6374$. Axisymmetric unit processes converge at
+second order against exact spherical source flow
+(Fig.~\ref{fig:conv}). Ideal contours are internally consistent: exit
+radius within $0.03\%$ of quasi-1D, $\CF$ to four decimals, wall
+streamline consistency $7\times10^{-4}$~rad. Mass conservation across
+the terminal characteristic of sharp-corner MLNs closes to better than
+$2\%$ (the cancellation closure is $\mathcal{O}(1/n)$-consistent, not
+exact, in axisymmetric flow).
+
+\subsection{External anchors}
+\paragraph{Sivells CONTUR (Mach 4).} We built the AEDC-TR-78-63 code
+\citep{sivells1978} from public source and ran an axisymmetric Mach-4
+air case. Design-side wall \emph{shapes} are not comparable
+point-by-point: the uniform-exit design problem is non-unique (many
+walls produce the same uniform exit), and CONTUR's centerline
+prescription differs from ours --- with total length matched, interior
+wall radii differ by up to $47\%$ while exit radii agree to $0.057\%$.
+The like-for-like test is analysis mode: marching our direct MOC
+through CONTUR's inviscid contour reproduces CONTUR's wall Mach
+distribution to $0.135\%$ RMS ($0.41\%$ maximum), exit Mach $4.0047$
+vs.\ $4.0000$.
+\paragraph{NACA TN-2711 (Mach 10).} From the 1952 report of
+\citet{beckwith1952} we transcribed the $\phi=0$ meridian of the
+tabulated Mach-10 nozzle wall (39 points, public domain; the
+transcription ships as a test fixture with provenance). The tabulated
+exit radius agrees with quasi-1D theory at $M = 10.068$ to $+0.013\%$
+--- remarkable 1952 hand computation --- and our analysis march
+through the tabulated wall, a domain of 450 throat radii, recovers
+wall Mach $10.059$ ($-0.094\%$) with spread $0.055$ over the straight
+section.
+\paragraph{NASA-tested TIC (Mach 5.58).} For the sub-scale truncated
+ideal contour designed at NASA Marshall and tested at UT Austin
+($\rt = 19$~mm, $r_e = 117.43$~mm, $L = 350.52$~mm,
+$\varepsilon = 38$) \citep{baars2019}, a parent ideal design at
+$M_d = 6.5$ with solved centerline length reproduces both integral
+dimensions exactly; across the matching family $M_d \in [6.3, 6.8]$
+the non-fitted prediction is a wall Mach of $4.99 \pm 0.05$ at the
+truncation plane, consistent with the quoted quasi-1D design value of
+$5.58$ once the wall-to-mean Mach deficit of a TIC cut is accounted
+for.
+\paragraph{Public MOC codes.} On the shared planar $\Me = 2.4$ MLN,
+one public code agrees with ours to $0.078\%$ in exit height --- after
+correcting its slope$\approx$angle approximation, which as shipped
+converges to a $16\%$ exit-area error; a second public code implements
+a planar ideal nozzle (its axisymmetric mode is unreachable) with a
+$+2\%$ exit-height defect. Both defects illustrate why ``open''
+without ``tested'' does not close the reproducibility gap.
+
+\subsection{SU2 cross-verification}\label{sec:su2}
+Three axisymmetric cases (sharp-corner MLN at $\Me=2.4$; $70\%$ TIC at
+$\Me=3$; relaxed-arc TOP-80 at $\varepsilon(\Me{=}3)$) were meshed at
+three refinements with gmsh \citep{geuzaine2009} and solved with SU2
+v8.5.0 \citep{economon2016} (Euler, JST). Wall-pressure RMS deviations
+from MOC are given in Table~\ref{tab:su2}. The MLN case converges
+monotonically ($2.84\%/2.01\%/1.69\%$, observed order $1.37$,
+Richardson-extrapolated asymptote $1.48\%$ \citep{roache1997}); the
+smooth-wall TIC and TOP cases plateau at $\approx 1\%$ and
+$\approx 2.5\%$ respectively, i.e.\ SU2 is converged and the residual
+is the finite MOC-reference difference. Two setup pitfalls, found the
+expensive way, are results in their own right: (i) prescribing the
+uniform supersonic inlet at the start-line \emph{axis} station
+over-feeds mass flow whenever the transonic start line is curved,
+producing systematic wall-pressure offsets of $32\%$ ($R_c = 1$) and
+$14\%$ ($R_c = 2$) that converge confidently to the wrong answer; the
+inlet belongs at the geometric throat plane. (ii) On the finest TOP
+mesh a fixed CFL limit-cycles at $\mathrm{rms}[\rho] \sim 10^{-2.4}$
+and the superficially plausible output is $311\%$ wrong; CFL
+adaptation reaches the $10^{-11}$ target. Solver exit status is not
+convergence.
+
+\begin{table}
+\centering
+\caption{SU2 vs.\ MOC wall-pressure RMS (inlet-adjustment region
+excluded); c/m/f $=$ coarse/medium/fine meshes.}
+\label{tab:su2}
+\begin{tabular}{lcccl}
+\toprule
+Case & c & m & f & character \\
+\midrule
+MLN $\Me{=}2.4$ & $2.84\%$ & $2.01\%$ & $1.69\%$ & monotone, $p=1.37$ \\
+TIC-70 $\Me{=}3$ & $0.91\%$ & $0.97\%$ & $1.01\%$ & reference-limited \\
+TOP-80 $\Me{=}3$ & $2.83\%$ & $2.44\%$ & $2.48\%$ & reference-limited \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Results}
-\subsection{The failure of the half-turning theorem in axisymmetric flow}
-% theta_max/(nu/2) ~ 0.55 across Me (fig.~\ref{fig:mln}); the stability
-% boundary of naive wave-cancellation designs above Me ~ 2.6.
+
+\subsection{Failure of the half-turning theorem in axisymmetric
+flow}\label{sec:halfturn}
+Converged sharp-corner axisymmetric MLNs turn the wall through only
+$\theta_{\max} \approx 0.55\,\nu(\Me)/2$ (Fig.~\ref{fig:mln}); e.g.\
+$10.17^\circ$ against the planar $18.37^\circ$ at $\Me = 2.4$. The
+naive wave-cancellation design also possesses a stability boundary:
+above a $\gamma$-dependent exit Mach the characteristic mesh folds at
+the corner and the design caps. Two properties of this boundary are,
+to our knowledge, new. First, it is resolution dependent: at
+$\gamma = 1.4$ the maximum achievable design Mach falls
+$2.690 \to 2.529 \to 2.438$ for $n = 40/80/160$ fan characteristics,
+decaying at first order toward $\approx 2.33$; a case stable at
+$n = 320$ ($\Me = 2.4$) caps at $n \ge 480$. Coarse-mesh studies
+therefore overstate what naive cancellation can achieve, and quoted
+boundaries must state their resolution. Second, at the boundary the
+turning ratio $\theta_{\max}/(\nu(\Me)/2) = 0.550$ for every
+$\gamma \in \{1.15, 1.20, 1.25, 1.30, 1.40, 1.67\}$, constant to three
+decimals (Fig.~\ref{fig:stab}) --- the same $0.55$ that characterizes
+converged designs, suggesting a single underlying constraint governs
+both.
+
 \subsection{Contour-family Pareto atlas}
-% fig.~\ref{fig:atlas}; TIC dominance; eta_div systematics; dataset DOI.
+The atlas sweeps MLN, ideal/TIC (truncations $0.4$--$1.0$), and TOP-80
+families over $\Me \in [2,5]$ and $\gamma \in \{1.2, 1.4\}$
+(Fig.~\ref{fig:atlas}). The Pareto front in (length, vacuum $\CF$) is
+populated by TOP bells at the short end and TIC members from mid
+lengths on, with full ideal contours closing the high-$\CF$ end;
+sharp-corner MLNs are dominated throughout --- their exit
+nonuniformity ($1$--$2\%$ RMS) buys no thrust advantage. Truncation is
+efficient in the usual way ($80\%$ length retains $99.7\%$ of $\CF$ at
+$\Me = 3$). The full dataset (CSV/HDF5 with SHA-256 manifest)
+accompanies the paper.
+
 \subsection{Boundary-layer correction}
-% delta* levels, thrust decrement, self-consistent convergence.
-\subsection{Global sensitivity (Sobol)}
-% indices tables + interpretation (p0 and r_t dominate delta*; Me dominates
-% length and C_F; gamma secondary).
+For a representative cold-flow case (MLN $\Me{=}3$, $p_0 = 20$~bar,
+$\rt = 20$~mm): $\delta^*_\mathrm{exit} = 0.0203\,\rt$ ($1.2\%$ of
+exit radius), thrust-coefficient decrement $0.54\%$ of $\CF$, and the
+self-consistent iteration converges geometrically
+(Fig.~\ref{fig:bl}). Against Sivells' method on the identical Mach-4
+contour and conditions, momentum thickness agrees to $26\%$ but
+$\delta^*$ differs by $1.59\times$, traced entirely to the
+shape-factor closure under strong wall cooling
+($T_w/T_{aw} \approx 0.36$): our $1/7$-power Crocco--Busemann
+quadrature gives $H = 4.62$ where Sivells' variable-exponent method
+gives $2.16$; adiabatically our $H(M{=}4) = 7.66$ is the canonical
+flat-plate value \citep{white2006}. Displacement corrections under
+strongly cooled walls should therefore be quoted with a method band,
+and this is the one place where the present model is a leading
+uncertainty.
+
+\subsection{Global sensitivity}
+Sobol indices \citep{saltelli2010,jansen1999} were computed with
+Saltelli sampling and Jansen estimators (bootstrap confidence
+intervals; the implementation reproduces the analytic Ishigami
+indices). Over the coupled design$+$BL pipeline with inputs $(\Me,
+\gamma, \mathrm{truncation}, p_0, \rt, T_w/T_{aw})$ and $N = 1024$
+base samples (8192 model evaluations), the nondimensional exit
+displacement thickness $\delta^*/\rt$ is governed by $\Me$ (total
+index $0.79$) and truncation ($0.30$), with $p_0$ and $\rt$ at
+$0.02$; the thrust decrement by $\Me$ ($0.51$), truncation ($0.24$),
+and $\gamma$ ($0.19$). By contrast, on a \emph{fixed} design the
+dimensional $\delta^*$ is split evenly between $p_0$ and $\rt$
+($0.42$ each): the reservoir-state dominance familiar from
+fixed-geometry studies is a normalization artifact, not physics
+(Fig.~\ref{fig:sobol}).
 
 \section{Discussion and limitations}
-% documented approximations: Sauer Rc limit, cancellation closure order,
-% axis first-order treatment, turbulent-only BL, TOP chart digitization.
+Documented approximations: the Sauer start line degrades for
+$R_c \lesssim 1\,\rt$ (TOP analyzed with a relaxed arc; Hall's
+solution is the upgrade path); the sharp-corner cancellation closure
+is $\mathcal{O}(1/n)$-consistent; the axis unit process is first order
+at the axis; the BL model is turbulent-only with no transition
+modeling, and its cooled-wall shape factor carries the method band
+quantified above; the TOP $\theta_n/\theta_e$ schedule is a chart
+digitization (user-overridable; performance is always computed by
+direct MOC). Design non-uniqueness means wall-coordinate comparisons
+between uniform-exit design codes are only meaningful with matched
+centerline prescriptions; analysis-mode comparison is the portable
+test. The CFD pitfalls of Section~\ref{sec:su2} --- inlet-consistency
+offsets that converge to the wrong answer, and silent fine-mesh limit
+cycles --- are, in our experience, the dominant practical hazards of
+MOC--CFD cross-verification.
 
 \section{Conclusion}
+A tested, MIT-licensed MOC reference implementation now exists with
+digit-level internal validation, four independent external anchors, a
+quantified boundary-layer method band, a Pareto atlas with coupled
+global sensitivities, and two new results on the axisymmetric
+sharp-corner design: the $0.550$ universal turning ratio and the
+resolution-dependent stability boundary. Every number in this paper
+regenerates from a clean clone of the repository.
+
+% Figure block ---------------------------------------------------------
+\begin{figure}\centering
+\includegraphics[width=0.85\linewidth]{fig02_convergence.png}
+\caption{Grid convergence: planar MLN exit height and axisymmetric
+unit processes against exact source flow (second order).}
+\label{fig:conv}\end{figure}
+
+\begin{figure}\centering
+\includegraphics[width=0.85\linewidth]{fig03_axisym_mln.png}
+\caption{Sharp-corner axisymmetric MLN: converged designs versus the
+planar half-turning ansatz.}
+\label{fig:mln}\end{figure}
+
+\begin{figure}\centering
+\includegraphics[width=0.6\linewidth]{fig09_stability_boundary.png}
+\caption{Stability boundary of the naive wave-cancellation design
+versus $\gamma$ ($n = 80$); the turning ratio at the boundary is
+$0.550$ for every $\gamma$. The boundary tightens at first order with
+$n$ (see text).}
+\label{fig:stab}\end{figure}
+
+\begin{figure}\centering
+\includegraphics[width=0.8\linewidth]{fig06_atlas_pareto.png}
+\caption{Contour-family atlas and Pareto front, vacuum $\CF$ versus
+length.}
+\label{fig:atlas}\end{figure}
+
+\begin{figure}\centering
+\includegraphics[width=0.95\linewidth]{fig05_bl_correction.png}
+\caption{Displacement correction and self-consistent iteration for the
+MLN $\Me{=}3$ cold-flow case.}
+\label{fig:bl}\end{figure}
+
+\begin{figure}\centering
+\includegraphics[width=0.95\linewidth]{fig10_sobol_paper.png}
+\caption{Sobol indices over the coupled design$+$BL pipeline
+($N = 1024$): $\delta^*_\mathrm{exit}/\rt$ (left) and thrust
+decrement (right).}
+\label{fig:sobol}\end{figure}
 
 \section*{Data and code availability}
-% GitHub URL, Zenodo concept DOI, manifest hashes, exact versions.
+Code, tests, figures, and datasets:
+\url{https://github.com/abc000cool/nozzlemoc} (MIT license). Archived
+release with concept DOI: \emph{TODO: Zenodo DOI after the v1.0.0
+release}. Dataset integrity is fixed by SHA-256 manifests
+(\texttt{data/manifest.json}); external-validation inputs regenerate
+per \texttt{RESEARCH\_GUIDE.md}.
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}
 
 \appendix
 \section{Unit-process pseudocode}
+Reference pseudocode for the interior, axis, and wall unit processes,
+including the paired $v/r$ axis treatment, is maintained with the
+derivations in the repository (\texttt{docs/DERIVATIONS.md}); it is
+omitted here for space.
 \section{Tabulated contours}
-% digit-exact wall coordinates for Me in {2, 2.5, 3, 3.5, 4}, both families.
+Digit-exact wall coordinates for both families at
+$\Me \in \{2, 2.5, 3, 3.5, 4\}$ are provided as machine-readable CSV
+in the archived dataset (\texttt{data/atlas\_axisym.csv} with SHA-256
+manifest), which is more useful and less error-prone than printed
+tables.
 
 \end{document}
