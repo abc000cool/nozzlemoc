@@ -32,16 +32,16 @@ in wall Mach number at Mach~4, recovery of the design Mach number of
 the 1952 NACA TN-2711 Mach-10 nozzle to $-0.09\%$, geometric
 reproduction of a NASA-tested truncated ideal contour, and
 cross-verification with SU2 Euler solutions to $1$--$2.5\%$ RMS in
-wall pressure with a grid-convergence assessment. Two physics results
-emerge. First, the planar half-turning theorem fails quantitatively in
-axisymmetric flow: converged sharp-corner designs turn the wall
-through only $\theta_{\max} \approx 0.55\,\nu(\Me)/2$, and the same
-ratio $0.550$ holds at the stability boundary of the naive
-wave-cancellation design for every $\gamma \in [1.15, 1.67]$ tested.
-Second, that stability boundary is itself resolution dependent,
-tightening at first order under mesh refinement, so naive cancellation
-designs have no mesh-converged stable envelope near their apparent
-limit. A global Sobol analysis over the coupled
+wall pressure with a grid-convergence assessment. The study yields two
+physical results. First, the planar half-turning theorem fails
+quantitatively in axisymmetric flow: converged sharp-corner designs
+turn the wall through only $\theta_{\max} \approx 0.55\,\nu(\Me)/2$,
+and the same ratio of $0.550$ holds at the stability boundary of the
+naive wave-cancellation design for every $\gamma \in [1.15, 1.67]$
+tested. Second, that stability boundary is itself resolution
+dependent, tightening at first order under mesh refinement, so naive
+cancellation designs have no mesh-converged stable envelope near
+their apparent limit. A global Sobol analysis over the coupled
 geometry--boundary-layer pipeline shows that, expressed in throat
 radii, the exit displacement thickness is controlled by design Mach
 number and truncation; the reservoir-state dominance familiar from
@@ -72,8 +72,9 @@ Recent literature continues to produce MOC nozzle implementations
 closed, unavailable, or published without a test suite. Our
 cross-verification of two public repositories (Section~\ref{sec:vv})
 found a $+2\%$ exit-height defect in one, and in the other a slope
-approximation that converges to a $16\%$ exit-area error --- defects
-invisible without independent references to test against.
+approximation that converges to a $16\%$ exit-area error. Neither
+defect is detectable without an independent reference to test
+against.
 
 This is the reproducibility gap identified broadly by
 \citet{wilkinson2016}: results computed with tools that cannot be
@@ -188,8 +189,9 @@ exact, in axisymmetric flow).
 air case. Design-side wall \emph{shapes} are not comparable
 point-by-point: the uniform-exit design problem is non-unique (many
 walls produce the same uniform exit), and CONTUR's centerline
-prescription differs from ours --- with total length matched, interior
-wall radii differ by up to $47\%$ while exit radii agree to $0.057\%$.
+prescription differs from ours. With total length matched, interior
+wall radii differ by up to $47\%$, while exit radii agree to
+$0.057\%$.
 The like-for-like test is analysis mode: marching our direct MOC
 through CONTUR's inviscid contour reproduces CONTUR's wall Mach
 distribution to $0.135\%$ RMS ($0.41\%$ maximum), exit Mach $4.0047$
@@ -198,11 +200,10 @@ vs.\ $4.0000$.
 \citet{beckwith1952} we transcribed the $\phi=0$ meridian of the
 tabulated Mach-10 nozzle wall (39 points, public domain; the
 transcription ships as a test fixture with provenance). The tabulated
-exit radius agrees with quasi-1D theory at $M = 10.068$ to $+0.013\%$
---- remarkable 1952 hand computation --- and our analysis march
-through the tabulated wall, a domain of 450 throat radii, recovers
-wall Mach $10.059$ ($-0.094\%$) with spread $0.055$ over the straight
-section.
+exit radius agrees with quasi-1D theory at $M = 10.068$ to
+$+0.013\%$. Our analysis march through the tabulated wall, a domain of
+450 throat radii, recovers wall Mach $10.059$ ($-0.094\%$) with a
+spread of $0.055$ over the straight section.
 \paragraph{NASA-tested TIC (Mach 5.58).} For the sub-scale truncated
 ideal contour designed at NASA Marshall and tested at UT Austin
 ($\rt = 19$~mm, $r_e = 117.43$~mm, $L = 350.52$~mm,
@@ -214,12 +215,13 @@ truncation plane, consistent with the quoted quasi-1D design value of
 $5.58$ once the wall-to-mean Mach deficit of a TIC cut is accounted
 for.
 \paragraph{Public MOC codes.} On the shared planar $\Me = 2.4$ MLN,
-one public code agrees with ours to $0.078\%$ in exit height --- after
-correcting its slope$\approx$angle approximation, which as shipped
-converges to a $16\%$ exit-area error; a second public code implements
-a planar ideal nozzle (its axisymmetric mode is unreachable) with a
-$+2\%$ exit-height defect. Both defects illustrate why ``open''
-without ``tested'' does not close the reproducibility gap.
+one public code agrees with ours to $0.078\%$ in exit height once its
+slope-for-tangent approximation is corrected (as shipped, that
+approximation converges to a $16\%$ exit-area error); a second public
+code implements a planar ideal nozzle (its axisymmetric mode is
+unreachable) with a $+2\%$ exit-height defect. Neither repository
+carries a test suite, which is presumably how both defects went
+unnoticed.
 
 \subsection{SU2 cross-verification}\label{sec:su2}
 Three axisymmetric cases (sharp-corner MLN at $\Me=2.4$; $70\%$ TIC at
@@ -231,17 +233,18 @@ monotonically ($2.84\%/2.01\%/1.69\%$, observed order $1.37$,
 Richardson-extrapolated asymptote $1.48\%$ \citep{roache1997}); the
 smooth-wall TIC and TOP cases plateau at $\approx 1\%$ and
 $\approx 2.5\%$ respectively, i.e.\ SU2 is converged and the residual
-is the finite MOC-reference difference. Two setup pitfalls, found the
-expensive way, are results in their own right: (i) prescribing the
-uniform supersonic inlet at the start-line \emph{axis} station
+is the finite MOC-reference difference. Two setup pitfalls
+encountered during this work are worth recording. First, prescribing
+the uniform supersonic inlet at the start-line \emph{axis} station
 over-feeds mass flow whenever the transonic start line is curved,
 producing systematic wall-pressure offsets of $32\%$ ($R_c = 1$) and
-$14\%$ ($R_c = 2$) that converge confidently to the wrong answer; the
-inlet belongs at the geometric throat plane. (ii) On the finest TOP
-mesh a fixed CFL limit-cycles at $\mathrm{rms}[\rho] \sim 10^{-2.4}$
-and the superficially plausible output is $311\%$ wrong; CFL
-adaptation reaches the $10^{-11}$ target. Solver exit status is not
-convergence.
+$14\%$ ($R_c = 2$) that persist under mesh refinement; the inlet
+belongs at the geometric throat plane. Second, on the finest TOP mesh
+a fixed CFL limit-cycles at $\mathrm{rms}[\rho] \sim 10^{-2.4}$, and
+the superficially plausible output is $311\%$ in error; CFL
+adaptation reaches the $10^{-11}$ target. In both cases the solver
+reported a successful exit, so the convergence summary must be
+checked explicitly.
 
 \begin{table}
 \centering
@@ -268,8 +271,9 @@ $\theta_{\max} \approx 0.55\,\nu(\Me)/2$ (Fig.~\ref{fig:mln}); e.g.\
 $10.17^\circ$ against the planar $18.37^\circ$ at $\Me = 2.4$. The
 naive wave-cancellation design also possesses a stability boundary:
 above a $\gamma$-dependent exit Mach the characteristic mesh folds at
-the corner and the design caps. Two properties of this boundary are,
-to our knowledge, new. First, it is resolution dependent: at
+the corner and the design caps. Two properties of this boundary have
+not, to our knowledge, been reported before. First, it is resolution
+dependent: at
 $\gamma = 1.4$ the maximum achievable design Mach falls
 $2.690 \to 2.529 \to 2.438$ for $n = 40/80/160$ fan characteristics,
 decaying at first order toward $\approx 2.33$; a case stable at
@@ -278,18 +282,19 @@ therefore overstate what naive cancellation can achieve, and quoted
 boundaries must state their resolution. Second, at the boundary the
 turning ratio $\theta_{\max}/(\nu(\Me)/2) = 0.550$ for every
 $\gamma \in \{1.15, 1.20, 1.25, 1.30, 1.40, 1.67\}$, constant to three
-decimals (Fig.~\ref{fig:stab}) --- the same $0.55$ that characterizes
-converged designs, suggesting a single underlying constraint governs
-both.
+decimals (Fig.~\ref{fig:stab}). This is the same ratio found in the
+converged designs, which suggests that a single underlying constraint
+governs both.
 
 \subsection{Contour-family Pareto atlas}
 The atlas sweeps MLN, ideal/TIC (truncations $0.4$--$1.0$), and TOP-80
 families over $\Me \in [2,5]$ and $\gamma \in \{1.2, 1.4\}$
 (Fig.~\ref{fig:atlas}). The Pareto front in (length, vacuum $\CF$) is
 populated by TOP bells at the short end and TIC members from mid
-lengths on, with full ideal contours closing the high-$\CF$ end;
-sharp-corner MLNs are dominated throughout --- their exit
-nonuniformity ($1$--$2\%$ RMS) buys no thrust advantage. Truncation is
+lengths on, with full ideal contours closing the high-$\CF$ end.
+Sharp-corner MLNs are dominated throughout; their exit nonuniformity
+($1$--$2\%$ RMS) is not compensated by any thrust advantage.
+Truncation is
 efficient in the usual way ($80\%$ length retains $99.7\%$ of $\CF$ at
 $\Me = 3$). The full dataset (CSV/HDF5 with SHA-256 manifest)
 accompanies the paper.
@@ -320,12 +325,13 @@ indices). Over the coupled design$+$BL pipeline with inputs $(\Me,
 base samples (8192 model evaluations), the nondimensional exit
 displacement thickness $\delta^*/\rt$ is governed by $\Me$ (total
 index $0.79$) and truncation ($0.30$), with $p_0$ and $\rt$ at
-$0.02$; the thrust decrement by $\Me$ ($0.51$), truncation ($0.24$),
+$0.02$; the thrust decrement is governed by $\Me$ ($0.51$),
+truncation ($0.24$),
 and $\gamma$ ($0.19$). By contrast, on a \emph{fixed} design the
 dimensional $\delta^*$ is split evenly between $p_0$ and $\rt$
 ($0.42$ each): the reservoir-state dominance familiar from
-fixed-geometry studies is a normalization artifact, not physics
-(Fig.~\ref{fig:sobol}).
+fixed-geometry studies is an artifact of dimensional normalization
+rather than a physical effect (Fig.~\ref{fig:sobol}).
 
 \section{Discussion and limitations}
 Documented approximations: the Sauer start line degrades for
@@ -339,10 +345,10 @@ digitization (user-overridable; performance is always computed by
 direct MOC). Design non-uniqueness means wall-coordinate comparisons
 between uniform-exit design codes are only meaningful with matched
 centerline prescriptions; analysis-mode comparison is the portable
-test. The CFD pitfalls of Section~\ref{sec:su2} --- inlet-consistency
-offsets that converge to the wrong answer, and silent fine-mesh limit
-cycles --- are, in our experience, the dominant practical hazards of
-MOC--CFD cross-verification.
+test. In our experience, the dominant practical hazards of MOC--CFD
+cross-verification are the two pitfalls of Section~\ref{sec:su2}:
+inlet-state inconsistency, which produces offsets that persist under
+refinement, and silent fine-mesh limit cycles.
 
 \section{Conclusion}
 A tested, MIT-licensed MOC reference implementation now exists with
